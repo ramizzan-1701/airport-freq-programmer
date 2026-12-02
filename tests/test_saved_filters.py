@@ -10,6 +10,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
+from afp import classification
 from afp.query.db import build_database
 from afp.schema import Airport, Frequency, NormalizedData
 from afp.web import create_app
@@ -46,13 +47,19 @@ def client(tmp_path) -> TestClient:
 # ---------- the round trip ----------
 
 
-def test_nothing_saved_reads_back_as_no_filters(empty_client):
+def test_nothing_saved_reads_back_as_the_starting_state(empty_client):
     """A fresh install has to return the rail's own starting state, not
     an error or a null the frontend then has to special-case.
+
+    That state is the nine default-view categories rather than no
+    category filter. "No filter" meant every category, which opened the
+    app on twenty-odd breakdown chips that pushed the results table off
+    the first screen -- see _first_run_filters.
     """
     body = empty_client.get("/api/filters").json()
     assert body["states"] is None
-    assert body["freq_categories"] is None
+    assert set(body["freq_categories"]) == set(classification.DEFAULT_VIEW_CATEGORIES)
+    assert "RCAG" not in body["freq_categories"], "an Advanced category is pre-selected"
     assert body["radius_filters"] == []
     assert body["mode"] == "smart"
     assert body["include_public"] is True

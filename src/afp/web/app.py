@@ -160,25 +160,40 @@ def create_app(cache_dir: Path) -> FastAPI:
             release_date=RELEASE_DATE,
         )
 
+    def _first_run_filters() -> FilterStateIn:
+        """What the rail starts on before the user has chosen anything.
+
+        The nine categories the rail shows without opening Advanced,
+        rather than no category filter at all. "No filter" meant every
+        category, which opened the app on a breakdown of twenty-odd
+        chips that pushed the results table down the screen and
+        presented a first-time user with a wall of RCAG, TACAN, VOT and
+        PROCEDURE_FIX before anything they had asked for.
+
+        Only ever the starting point: the first query writes
+        filters.json, so from then on the user's own choice is restored
+        -- including having deliberately cleared every category.
+        """
+        return FilterStateIn(freq_categories=list(classification.DEFAULT_VIEW_CATEGORIES))
+
     @app.get("/api/filters", response_model=FilterStateIn)
     def saved_filters() -> FilterStateIn:
         """The filter selections from the last session.
 
         Typed as FilterStateIn, the same shape /api/query takes, so
         anything restored here is by construction something the query
-        accepts. With nothing saved this is a default-constructed one,
-        which is exactly "no filters" -- the rail's own starting state.
+        accepts.
         """
         state: AppState = app.state.afp_state
         saved = state.load_saved_filters()
         if not saved:
-            return FilterStateIn()
+            return _first_run_filters()
         try:
             return FilterStateIn(**saved)
         except ValidationError:
             # Written by an older version whose shape has since changed.
             # Starting clean beats refusing to open the rail.
-            return FilterStateIn()
+            return _first_run_filters()
 
     @app.put("/api/filters", response_model=FilterStateIn)
     def save_filters(

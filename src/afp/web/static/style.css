@@ -642,7 +642,24 @@ main#app > .workspace,
   border-bottom: 2px solid var(--line);
 }
 
+/* Fixed, not content-sized. Whatever goes in here sets the width of
+   the band's first column, and the breakdown beside it takes the rest
+   -- so one long line in the counter squeezes the category chips into a
+   single vertical file, worst at the 1180px minimum window where there
+   is no slack to absorb it.
+
+   This has happened twice. The count itself did it first, past three
+   digits, and was pinned with min-width on .count-number; then the
+   "Query failed" message did it again, being a whole sentence. Sizing
+   the column once is what stops a third time: nothing put in here can
+   push the panel next door, and long text wraps instead.
+
+   312px is what the content measures today -- 140px number + 10px gap
+   + ~108px "entries (cap 400)", over a 250px bar, inside 54px of
+   padding -- so the normal view is unchanged. */
 .counter {
+  flex: none;
+  width: 312px;
   padding: 18px 26px 18px 28px;
   border-right: 1px solid var(--line2);
 }

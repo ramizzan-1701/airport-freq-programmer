@@ -131,3 +131,25 @@ def test_the_number_holds_its_width_so_nothing_moves_while_it_rolls():
     # Left-aligned: right-aligning would hold the last digit still but
     # slide the number's left edge instead, away from the bar beneath it.
     assert "text-align: right" not in rule
+
+
+def test_the_counter_is_a_fixed_column_so_nothing_it_holds_pushes_the_panel():
+    """The test above pinned the number. This pins the column, because
+    the number was not the only thing in it.
+
+    "Query failed -- adjust filters and try again." is a whole sentence,
+    and with the counter sized to its content that sentence set the
+    width of the band's first column: measured at the 1180px minimum
+    window, the counter went 312px -> 406px, the breakdown next door was
+    squeezed 274px -> 180px, and its nine category chips collapsed into
+    nine rows of one -- a long vertical ribbon where a block of chips
+    had been.
+
+    Pinning min-width on each thing the counter might hold is a game
+    with no end. Sizing the column once ends it: whatever goes in wraps,
+    and the panel beside it keeps its width.
+    """
+    css = (STATIC_DIR / "style.css").read_text(encoding="utf-8")
+    rule = css.split("\n.counter {", 1)[1].split("}", 1)[0]
+    assert "width:" in rule, "the counter is sized by its contents again"
+    assert "flex: none" in rule, "a flex child can still be stretched by its content"
