@@ -159,8 +159,19 @@ class Entry:
     tag_name: str
     freq_mhz: float
     group: str
-    lat: float
-    lon: float
+    # None where the FAA data has no position at all. 25 standalone
+    # TRACON facilities (A11 Anchorage, A80 Atlanta, D10 Dallas, ...)
+    # carry no lat/lon on any of their FRQ.csv rows -- checked across
+    # all 1,553 standalone facilities, and for these there is nothing
+    # anywhere to fall back to.
+    #
+    # Typed honestly rather than defaulted to 0.0, because 0/0 is a real
+    # place in the Atlantic: it would export Atlanta Approach as sitting
+    # off the coast of Africa, and sort first in anything that ranks
+    # memories by distance. The radio accepts a memory with no
+    # coordinates, so the file says "no position" instead.
+    lat: float | None
+    lon: float | None
     scan_memory: str = "Off"
     shift: str = "Off"
     # The freq_category this entry came from, carried through so the UI can
@@ -808,12 +819,17 @@ def _pseudo_airport(facility_id: str, freqs: list[Frequency], tag_id: str) -> Ai
     full raw name for display, unaffected.
     """
     first = freqs[0]
+    # The first row that has a position, not simply the first row: a
+    # facility's rows are not all alike, and taking freqs[0] blindly was
+    # what let a None through into the export. Falls back to first (and
+    # so to None) only when no row has one.
+    located = next((f for f in freqs if f.lat is not None and f.lon is not None), first)
     return Airport(
         id=tag_id,
         name=first.name or facility_id,
         city=first.city or "",
         state=first.state or "",
-        lat=first.lat,
-        lon=first.lon,
+        lat=located.lat,
+        lon=located.lon,
         public_use=True,
     )

@@ -17,8 +17,10 @@ class Airport:
     name: str
     city: str
     state: str
-    lat: float
-    lon: float
+    # None only for the stand-in Airports selection.py builds for
+    # standalone facilities: a real APT_BASE row always has a position.
+    lat: float | None
+    lon: float | None
     public_use: bool
     country: str = "US"
 

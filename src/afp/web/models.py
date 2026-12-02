@@ -319,8 +319,12 @@ class EntryOut(BaseModel):
     # Carried so a row can be copied into a custom group without the
     # server re-deriving it: a copy is a snapshot of what was on screen,
     # so the row holds everything the snapshot needs.
-    lat: float = 0.0
-    lon: float = 0.0
+    #
+    # None for a facility the FAA gives no position for. Not 0.0: the
+    # default is what an absent key means, and these rows have a key
+    # whose answer is "there isn't one".
+    lat: float | None = None
+    lon: float | None = None
     category: str = ""
     # Where this sits in the held custom entries, for the rows that are
     # deletable. None for a generated entry, which is not.
@@ -413,8 +417,10 @@ class CustomEntryOut(BaseModel):
     tag_name: str
     freq_mhz: float
     group: str
-    lat: float
-    lon: float
+    # None for an imported memory the radio held without
+    # coordinates, which it allows.
+    lat: float | None = None
+    lon: float | None = None
     scan_memory: str
     shift: str
 

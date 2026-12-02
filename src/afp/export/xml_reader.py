@@ -65,15 +65,24 @@ def parse_memory_book_xml(xml_bytes: bytes) -> list[Entry]:
             raise XmlParseError(f"malformed <FREQUENCY>: {freq_text!r}") from exc
         group = _text(group_el, "GROUP", desc)
 
+        # A memory with no coordinates is legal -- the radio supports
+        # them, and this app writes them for the standalone facilities
+        # the FAA gives no position for. Refusing them here would mean
+        # the app could not read its own export, which is step 3 of the
+        # workflow in the About screen.
+        #
+        # Absent and malformed stay different: a <LAT> that is present
+        # and unparseable is still an error, because that is a file
+        # going wrong rather than a position that was never known.
         position = group_el.find("POSITION")
-        if position is None:
-            raise XmlParseError(f"{desc} ({tag_name}) is missing <POSITION>")
-        lat_text = _text(position, "LAT", f"<POSITION> of {tag_name}")
-        ns = _text(position, "NS", f"<POSITION> of {tag_name}")
-        lon_text = _text(position, "LON", f"<POSITION> of {tag_name}")
-        ew = _text(position, "EW", f"<POSITION> of {tag_name}")
-        lat = _parse_coordinate(lat_text, ns, "N")
-        lon = _parse_coordinate(lon_text, ew, "E")
+        lat = lon = None
+        if position is not None and position.find("LAT") is not None:
+            lat_text = _text(position, "LAT", f"<POSITION> of {tag_name}")
+            ns = _text(position, "NS", f"<POSITION> of {tag_name}")
+            lon_text = _text(position, "LON", f"<POSITION> of {tag_name}")
+            ew = _text(position, "EW", f"<POSITION> of {tag_name}")
+            lat = _parse_coordinate(lat_text, ns, "N")
+            lon = _parse_coordinate(lon_text, ew, "E")
 
         scan_memory = _text(group_el, "SCAN_MEMORY", desc)
         shift = _text(group_el, "SHIFT", desc)

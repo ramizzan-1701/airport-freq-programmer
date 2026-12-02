@@ -181,13 +181,22 @@ def build_xml(
         ET.SubElement(group_el, "FREQUENCY").text = f"{e.freq_mhz:.3f}"
         ET.SubElement(group_el, "GROUP").text = e.group
 
+        # <POSITION> is always written; its contents are not. An entry
+        # whose FAA data carries no coordinates gets an empty block --
+        # the radio accepts a memory without them, and writing 0/0
+        # instead would put the facility in the Atlantic rather than
+        # admit the position is unknown.
+        #
+        # NS/EW go with them: a hemisphere attached to no value is not
+        # half a position, it is noise.
         position = ET.SubElement(group_el, "POSITION")
-        lat_str, ns = _format_coordinate(e.lat, "N", "S")
-        lon_str, ew = _format_coordinate(e.lon, "E", "W")
-        ET.SubElement(position, "LAT").text = lat_str
-        ET.SubElement(position, "NS").text = ns
-        ET.SubElement(position, "LON").text = lon_str
-        ET.SubElement(position, "EW").text = ew
+        if e.lat is not None and e.lon is not None:
+            lat_str, ns = _format_coordinate(e.lat, "N", "S")
+            lon_str, ew = _format_coordinate(e.lon, "E", "W")
+            ET.SubElement(position, "LAT").text = lat_str
+            ET.SubElement(position, "NS").text = ns
+            ET.SubElement(position, "LON").text = lon_str
+            ET.SubElement(position, "EW").text = ew
 
         ET.SubElement(group_el, "SCAN_MEMORY").text = e.scan_memory
         ET.SubElement(group_el, "SHIFT").text = e.shift

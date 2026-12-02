@@ -2849,7 +2849,18 @@ async function runQuery({ persist = true } = {}) {
   if (persist) persistFilters(payload);
   const res = await api("/api/query", { method: "POST", body: JSON.stringify(payload) });
   if (!res.ok) {
-    document.getElementById("counter").textContent = "Query failed -- adjust filters and try again.";
+    // The wording stays, because "adjust your filters" is still the
+    // useful advice. What was missing is any trace of why: a 500 from
+    // one unexpected row read exactly like a filter combination that
+    // happened to match nothing, and the report that reached us was
+    // this sentence and nothing else.
+    const detail = await res
+      .json()
+      .then((body) => (typeof body.detail === "string" ? body.detail : ""))
+      .catch(() => "");
+    console.error(`/api/query failed: HTTP ${res.status}`, detail || "(no detail)");
+    document.getElementById("counter").textContent =
+      "Query failed -- adjust filters and try again." + (detail ? ` (${detail})` : "");
     return;
   }
   const result = await res.json();
