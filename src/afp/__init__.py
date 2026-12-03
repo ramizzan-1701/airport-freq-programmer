@@ -7,9 +7,9 @@ constant is present wherever the package itself is. pyproject reads it
 from here, so there is one number to change.
 """
 
-__version__ = "1.1.5"
+__version__ = "1.1.7"
 
 # Bumped with __version__, shown on the About screen.
-RELEASE_DATE = "2026-11-01"
+RELEASE_DATE = "2026-12-02"
 
 __all__ = ["__version__", "RELEASE_DATE"]
